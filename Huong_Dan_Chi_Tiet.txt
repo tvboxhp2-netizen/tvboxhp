@@ -1,0 +1,29 @@
+# Hướng Dẫn Tùy Chỉnh App TN Media OTA
+
+## 1. Cách Thay Đổi Logo Ứng Dụng
+*   Chuẩn bị một tấm ảnh nguồn (khuyến nghị tỷ lệ 16:9 hoặc ảnh vuông, độ phân giải sắc nét).
+*   Mở file `scratch_resize.ps1` nằm trong thư mục gốc `TvAgent`.
+*   Tìm dòng số 3: `$sourcePath = "C:\Users\ByActive\Desktop\APP\tên_ảnh_của_bạn.png"` và sửa lại đúng đường dẫn ảnh logo mới của bạn.
+*   Lưu file `scratch_resize.ps1` lại.
+*   Mở PowerShell tại thư mục `TvAgent` và chạy lệnh: `powershell.exe -ExecutionPolicy Bypass -File .\scratch_resize.ps1`.
+*   Script sẽ tự động cắt, tính toán giữ đúng tỷ lệ không bị méo (letterboxing) và xuất ra 15 file copy trực tiếp vào toàn bộ 5 thư mục `mipmap` trong `app/src/main/res/`.
+
+## 2. Cách Thay Đổi Server Tự Động Cập Nhật App (App Self-Update)
+*   Mở file theo đường dẫn: `app/src/main/java/com/TueNhi/MediaEntertaiment/core/GitHubUpdateWorker.kt`
+*   Tìm đến dòng số 19 chứa biến đường dẫn: `private const val UPDATE_JSON_URL = "..."`
+*   Thay thế đường dẫn bên trong dấu ngoặc kép bằng đường dẫn file `update.json` mới của bạn trên GitHub (nhớ dùng link raw).
+*   Lưu file lại. Không cần mã hóa hay biên dịch C++ cho phần này.
+
+## 3. Cách Thay Đổi Server Tự Động Tải & Cài Đặt Ứng Dụng (C2 Auto-Install All)
+*   Mở file `scratch_rc4.ps1` nằm trong thư mục gốc `TvAgent`.
+*   Sửa đường dẫn ở dòng số 2 thành link API GitHub mới của bạn (ví dụ: `$data = [System.Text.Encoding]::ASCII.GetBytes('https://api.github.com/repos/...');`).
+*   Lưu file `scratch_rc4.ps1` lại.
+*   Mở PowerShell tại thư mục `TvAgent` và chạy lệnh: `powershell.exe -ExecutionPolicy Bypass -File .\scratch_rc4.ps1`.
+*   Copy toàn bộ đoạn mã hóa vừa được xuất ra trên màn hình PowerShell (Dãy số có dạng `0xB3, 0xCD, 0xB9...`).
+*   Mở file mã nguồn Native C++: `app/src/main/cpp/native-lib.cpp`.
+*   Tìm đến mảng `unsigned char enc[]` ở khoảng dòng 114.
+*   Dán đè dãy số vừa copy vào giữa cặp ngoặc nhọn `{ }` để thay thế mảng cũ.
+*   Lưu file lại.
+*   Mở Terminal/PowerShell và chạy lệnh build để biên dịch lại mã C++ và đóng gói APK mới: `.\gradlew clean assembleDebug`.
+
+Hoàn tất mọi tùy chỉnh, mọi thứ đã sẵn sàng hoạt động!
